@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Rusvel Marketing - Autorización</title>
+    <style>
+        body { font-family: -apple-system, sans-serif; max-width: 600px; margin: 80px auto; padding: 0 20px; color: #e0e0e0; background: #0f0f0f; text-align: center; }
+        h1 { color: #ff6b35; }
+        .code-box { background: #1a1a1a; border: 1px solid #333; border-radius: 8px; padding: 1rem; margin: 1.5rem 0; font-family: monospace; font-size: 1.1rem; color: #34d399; word-break: break-all; }
+        p { color: #999; }
+    </style>
+    <script>
+        window.onload = function() {
+            const params = new URLSearchParams(window.location.search);
+            const code = params.get('code');
+            const error = params.get('error');
+            const el = document.getElementById('result');
+            if (code) {
+                el.innerHTML = '<h1>Autorizacion exitosa!</h1><p>Copia este codigo y pegalo en la terminal:</p><div class="code-box">' + code + '</div><p>Despues ejecuta: <code>rusvel tiktok auth --code TU_CODIGO</code></p>';
+            } else if (error) {
+                el.innerHTML = '<h1>Error</h1><p>' + error + '</p>';
+            } else {
+                el.innerHTML = '<h1>Esperando autorizacion...</h1><p>Si ves esto, algo salio mal. No hay codigo en la URL.</p>';
+            }
+        }
+    </script>
+</head>
+<body>
+    <div id="result">
+        <h1>Procesando...</h1>
+    </div>
+</body>
+</html>
