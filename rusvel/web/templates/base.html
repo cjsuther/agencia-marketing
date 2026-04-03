@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Rusvel Marketing{% endblock %}</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #0f0f0f;
+            color: #e0e0e0;
+            min-height: 100vh;
+        }
+        nav {
+            background: #1a1a1a;
+            border-bottom: 1px solid #333;
+            padding: 1rem 2rem;
+            display: flex;
+            align-items: center;
+            gap: 2rem;
+        }
+        nav .logo {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: #ff6b35;
+            text-decoration: none;
+        }
+        nav .links {
+            display: flex;
+            gap: 1.5rem;
+        }
+        nav a {
+            color: #999;
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: color 0.2s;
+        }
+        nav a:hover, nav a.active {
+            color: #ff6b35;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+        h1 {
+            font-size: 1.8rem;
+            margin-bottom: 1.5rem;
+            color: #fff;
+        }
+        h2 {
+            font-size: 1.3rem;
+            margin-bottom: 1rem;
+            color: #ccc;
+        }
+        .card {
+            background: #1a1a1a;
+            border: 1px solid #2a2a2a;
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            transition: border-color 0.2s;
+        }
+        .card:hover {
+            border-color: #444;
+        }
+        .badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+        .badge-draft { background: #333; color: #999; }
+        .badge-pending { background: #3d2e00; color: #fbbf24; }
+        .badge-approved { background: #0d331a; color: #34d399; }
+        .badge-rejected { background: #331111; color: #f87171; }
+        .badge-published { background: #0d2233; color: #60a5fa; }
+        .badge-instagram { background: #2d1b4e; color: #c084fc; }
+        .badge-feed { background: #1e293b; color: #94a3b8; }
+        .badge-reel { background: #312e81; color: #a5b4fc; }
+        .badge-story { background: #3b0764; color: #d8b4fe; }
+        .badge-carousel { background: #164e63; color: #67e8f9; }
+        .btn {
+            display: inline-block;
+            padding: 0.6rem 1.2rem;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            transition: opacity 0.2s;
+        }
+        .btn:hover { opacity: 0.85; }
+        .btn-primary { background: #ff6b35; color: #fff; }
+        .btn-success { background: #059669; color: #fff; }
+        .btn-danger { background: #dc2626; color: #fff; }
+        .btn-secondary { background: #333; color: #ccc; }
+        .btn-sm { padding: 0.4rem 0.8rem; font-size: 0.8rem; }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+        .stat-card {
+            background: #1a1a1a;
+            border: 1px solid #2a2a2a;
+            border-radius: 12px;
+            padding: 1.25rem;
+            text-align: center;
+        }
+        .stat-card .number {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #ff6b35;
+        }
+        .stat-card .label {
+            font-size: 0.8rem;
+            color: #777;
+            margin-top: 0.3rem;
+        }
+        textarea, input[type="text"] {
+            width: 100%;
+            padding: 0.75rem;
+            background: #111;
+            border: 1px solid #333;
+            border-radius: 8px;
+            color: #e0e0e0;
+            font-size: 0.9rem;
+            resize: vertical;
+        }
+        textarea:focus, input[type="text"]:focus {
+            outline: none;
+            border-color: #ff6b35;
+        }
+        .caption-preview {
+            background: #111;
+            border: 1px solid #2a2a2a;
+            border-radius: 8px;
+            padding: 1rem;
+            white-space: pre-wrap;
+            line-height: 1.6;
+            font-size: 0.9rem;
+        }
+        .hashtags {
+            color: #60a5fa;
+            font-size: 0.85rem;
+            line-height: 1.8;
+        }
+        .meta-row {
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+            margin-bottom: 0.75rem;
+            flex-wrap: wrap;
+        }
+        .reel-script {
+            background: #111;
+            border-left: 3px solid #ff6b35;
+            padding: 1rem;
+            border-radius: 0 8px 8px 0;
+            margin-top: 1rem;
+        }
+        .reel-script .step {
+            margin-bottom: 0.75rem;
+        }
+        .reel-script .step-label {
+            font-size: 0.75rem;
+            color: #ff6b35;
+            font-weight: 600;
+            text-transform: uppercase;
+            margin-bottom: 0.25rem;
+        }
+        .actions {
+            display: flex;
+            gap: 0.75rem;
+            margin-top: 1rem;
+            flex-wrap: wrap;
+        }
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: #555;
+        }
+        .empty-state p {
+            font-size: 1.1rem;
+            margin-bottom: 1rem;
+        }
+        /* Calendar */
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 0.5rem;
+        }
+        .calendar-day {
+            background: #1a1a1a;
+            border: 1px solid #2a2a2a;
+            border-radius: 8px;
+            padding: 0.75rem;
+            min-height: 150px;
+        }
+        .calendar-day.today {
+            border-color: #ff6b35;
+        }
+        .calendar-day .day-header {
+            font-size: 0.75rem;
+            color: #777;
+            margin-bottom: 0.5rem;
+        }
+        .calendar-day .day-header .date {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #ccc;
+        }
+        .calendar-day.today .day-header .date {
+            color: #ff6b35;
+        }
+        .calendar-post {
+            background: #222;
+            border-radius: 6px;
+            padding: 0.5rem;
+            margin-bottom: 0.4rem;
+            font-size: 0.75rem;
+        }
+        .week-nav {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1.5rem;
+        }
+        .week-nav .week-label {
+            font-size: 1rem;
+            color: #999;
+        }
+        .post-image {
+            max-width: 300px;
+            border-radius: 8px;
+            object-fit: cover;
+            margin-top: 0.75rem;
+            display: block;
+        }
+        .post-image-lg {
+            max-width: 500px;
+            border-radius: 8px;
+            object-fit: cover;
+            margin-top: 0.75rem;
+            display: block;
+        }
+        .form-group {
+            margin-bottom: 1.25rem;
+        }
+        .form-group label {
+            display: block;
+            font-size: 0.85rem;
+            color: #999;
+            margin-bottom: 0.4rem;
+            font-weight: 600;
+        }
+        .form-group input[type="text"],
+        .form-group input[type="number"],
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 0.75rem;
+            background: #111;
+            border: 1px solid #333;
+            border-radius: 8px;
+            color: #e0e0e0;
+            font-size: 0.9rem;
+        }
+        .form-group select {
+            appearance: auto;
+        }
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #ff6b35;
+        }
+        .checkbox-group {
+            display: flex;
+            gap: 1.5rem;
+            flex-wrap: wrap;
+        }
+        .checkbox-group label {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            color: #e0e0e0;
+            font-weight: 400;
+            cursor: pointer;
+        }
+        .checkbox-group input[type="checkbox"] {
+            accent-color: #ff6b35;
+            width: 16px;
+            height: 16px;
+        }
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+        @media (max-width: 768px) {
+            .calendar-grid {
+                grid-template-columns: 1fr;
+            }
+            nav {
+                flex-direction: column;
+                gap: 0.75rem;
+            }
+            .stats-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+            .post-image, .post-image-lg {
+                max-width: 100%;
+            }
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav>
+        <a href="/" class="logo">Rusvel</a>
+        <div class="links">
+            <a href="/" {% if request.url.path == "/" %}class="active"{% endif %}>Dashboard</a>
+            <a href="/queue" {% if request.url.path == "/queue" %}class="active"{% endif %}>Aprobaciones</a>
+            <a href="/calendar" {% if "/calendar" in request.url.path %}class="active"{% endif %}>Calendario</a>
+            <a href="/posts" {% if request.url.path == "/posts" %}class="active"{% endif %}>Todos los posts</a>
+            <a href="/campaigns" {% if "/campaigns" in request.url.path %}class="active"{% endif %}>Campanas</a>
+        </div>
+    </nav>
+    <div class="container">
+        {% block content %}{% endblock %}
+    </div>
+</body>
+</html>

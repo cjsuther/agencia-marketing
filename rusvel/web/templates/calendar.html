@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Calendario - Rusvel Marketing{% endblock %}
+{% block content %}
+<h1>Calendario de Contenido</h1>
+
+<div class="week-nav">
+    <a href="/calendar?week_offset={{ week_offset - 1 }}" class="btn btn-secondary btn-sm">&larr; Semana anterior</a>
+    <div class="week-label">
+        {{ week_start.strftime('%d/%m') }} - {{ week_end.strftime('%d/%m/%Y') }}
+        {% if week_offset == 0 %}(esta semana){% endif %}
+    </div>
+    <a href="/calendar?week_offset={{ week_offset + 1 }}" class="btn btn-secondary btn-sm">Semana siguiente &rarr;</a>
+</div>
+
+<div class="calendar-grid">
+    {% for day in days %}
+    <div class="calendar-day {% if day.is_today %}today{% endif %}">
+        <div class="day-header">
+            {{ day.day_name }}
+            <div class="date">{{ day.date.strftime('%d') }}</div>
+        </div>
+        {% if day.posts %}
+            {% for item in day.posts %}
+            <div class="calendar-post">
+                {% if item.post %}
+                <span class="badge badge-{{ item.post.platform.value }}" style="font-size: 0.65rem; padding: 0.15rem 0.4rem;">{{ item.post.platform.value }}</span>
+                <span class="badge badge-{{ item.entry.status.value }}" style="font-size: 0.65rem; padding: 0.15rem 0.4rem;">{{ item.entry.status.value }}</span>
+                <div style="margin-top: 0.3rem;">{{ item.post.caption[:50] }}{% if item.post.caption|length > 50 %}...{% endif %}</div>
+                <div style="color: #777; font-size: 0.7rem; margin-top: 0.2rem;">{{ item.entry.scheduled_datetime.strftime('%H:%M') }}</div>
+                {% else %}
+                <span style="color: #555;">Post eliminado</span>
+                {% endif %}
+            </div>
+            {% endfor %}
+        {% else %}
+            <div style="color: #444; font-size: 0.8rem; margin-top: 0.5rem;">Sin contenido</div>
+        {% endif %}
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

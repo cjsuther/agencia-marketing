@@ -1,0 +1,164 @@
+{% extends "base.html" %}
+{% block title %}Review Post #{{ post.id }} - Rusvel Marketing{% endblock %}
+{% block content %}
+<h1>Post #{{ post.id }}</h1>
+
+<div class="card">
+    <div class="meta-row">
+        <span class="badge badge-{{ post.status.value }}">{{ post.status.value }}</span>
+        <span class="badge badge-{{ post.platform.value }}">{{ post.platform.value }}</span>
+        <span class="badge badge-{{ post.post_type.value }}">{{ post.post_type.value }}</span>
+        <span style="color: #555; font-size: 0.8rem;">Creado: {{ post.created_at.strftime('%d/%m/%Y %H:%M') }}</span>
+    </div>
+
+    {% if post.media_urls and post.media_urls|length > 0 %}
+    <img src="{{ post.media_urls[0] }}" alt="Post image" class="post-image-lg" style="margin-top: 1rem;">
+    {% endif %}
+
+    <h2 style="margin-top: 1rem;">Caption</h2>
+    <div class="caption-preview">{{ post.caption }}</div>
+
+    {% if post.hashtags.primary or post.hashtags.secondary %}
+    <h2 style="margin-top: 1.5rem;">Hashtags</h2>
+    <div class="hashtags">{{ post.hashtags.to_string() }}</div>
+    {% endif %}
+
+    {% if post.reel_script %}
+    <h2 style="margin-top: 1.5rem;">Script del Reel</h2>
+    <div class="reel-script">
+        <div class="step">
+            <div class="step-label">Hook (primeros 3 segundos)</div>
+            {{ post.reel_script.hook }}
+        </div>
+        {% for seg in post.reel_script.body %}
+        <div class="step">
+            <div class="step-label">Segmento {{ loop.index }}</div>
+            {{ seg }}
+        </div>
+        {% endfor %}
+        <div class="step">
+            <div class="step-label">Call to Action</div>
+            {{ post.reel_script.cta }}
+        </div>
+        <div style="margin-top: 0.75rem; color: #777; font-size: 0.8rem;">
+            Duracion: {{ post.reel_script.duration_seconds }}s
+            {% if post.reel_script.audio_suggestion %}
+            | Audio: {{ post.reel_script.audio_suggestion }}
+            {% endif %}
+        </div>
+    </div>
+    {% endif %}
+
+    {% if post.reviewer_notes %}
+    <h2 style="margin-top: 1.5rem;">Notas</h2>
+    <div class="caption-preview" style="border-left: 3px solid #fbbf24;">{{ post.reviewer_notes }}</div>
+    {% endif %}
+</div>
+
+<!-- Canva Design Section -->
+<div class="card">
+    <h2>Diseno en Canva</h2>
+    {% if post.canva_edit_url %}
+    <div style="display: flex; gap: 1rem; align-items: center; margin-bottom: 1rem; flex-wrap: wrap;">
+        <a href="{{ post.canva_edit_url }}" target="_blank" class="btn btn-primary">Editar en Canva</a>
+        {% if post.canva_view_url %}
+        <a href="{{ post.canva_view_url }}" target="_blank" class="btn btn-secondary">Ver diseno</a>
+        {% endif %}
+        <form method="post" action="/review/{{ post.id }}/regenerate-design" style="margin: 0;">
+            <button type="submit" class="btn btn-secondary">Regenerar diseno</button>
+        </form>
+    </div>
+    <p style="color: #777; font-size: 0.8rem;">El diseno fue generado automaticamente con tu brand template de Canva. Podes editarlo directamente en Canva o regenerarlo con los datos actualizados del post.</p>
+    {% else %}
+    <p style="color: #777; margin-bottom: 1rem;">Este post no tiene un diseno de Canva asociado.</p>
+    <form method="post" action="/review/{{ post.id }}/regenerate-design">
+        <button type="submit" class="btn btn-primary">Generar diseno en Canva</button>
+    </form>
+    {% endif %}
+</div>
+
+{% if post.status.value in ['draft', 'pending_approval'] %}
+<div class="card">
+    <h2>Acciones</h2>
+
+    {% if post.status.value == 'draft' %}
+    <form method="post" action="/review/{{ post.id }}/submit" style="margin-bottom: 1rem;">
+        <button type="submit" class="btn btn-primary">Enviar a aprobacion</button>
+    </form>
+    {% endif %}
+
+    <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+        <form method="post" action="/review/{{ post.id }}/approve" style="flex: 1;">
+            <label style="font-size: 0.85rem; color: #999; display: block; margin-bottom: 0.5rem;">Notas de aprobacion (opcional)</label>
+            <textarea name="notes" rows="2" placeholder="Notas opcionales..."></textarea>
+            <button type="submit" class="btn btn-success" style="margin-top: 0.75rem;">Aprobar</button>
+        </form>
+        <form method="post" action="/review/{{ post.id }}/reject" style="flex: 1;">
+            <label style="font-size: 0.85rem; color: #999; display: block; margin-bottom: 0.5rem;">Razon del rechazo</label>
+            <textarea name="notes" rows="2" placeholder="Por que rechazas este post..."></textarea>
+            <button type="submit" class="btn btn-danger" style="margin-top: 0.75rem;">Rechazar</button>
+        </form>
+    </div>
+</div>
+{% endif %}
+
+<div class="card">
+    <h2>Editar Post</h2>
+    <form method="post" action="/review/{{ post.id }}/edit">
+        <div class="form-group">
+            <label for="title">Titulo (aparece en el diseno de Canva)</label>
+            <input type="text" id="title" name="title" value="{{ post.title or '' }}" placeholder="Titulo del post">
+        </div>
+        <div class="form-group">
+            <label for="caption">Caption (texto que se publica en Instagram)</label>
+            <textarea id="caption" name="caption" rows="5">{{ post.caption }}</textarea>
+        </div>
+        <div class="form-group">
+            <label for="design_caption">Caption del diseno (texto corto que aparece en la imagen de Canva)</label>
+            <textarea id="design_caption" name="design_caption" rows="2" placeholder="Si se deja vacio, usa el caption principal">{{ post.design_caption or '' }}</textarea>
+        </div>
+        <div class="form-group">
+            <label for="cta">Call to Action (texto del boton/CTA en el diseno)</label>
+            <input type="text" id="cta" name="cta" value="{{ post.cta or '' }}" placeholder="Ej: Veni a probar!, Reserva tu mesa, etc.">
+        </div>
+        <div class="form-group">
+            <label for="hashtags_primary">Hashtags primarios (separados por coma)</label>
+            <input type="text" id="hashtags_primary" name="hashtags_primary" value="{{ post.hashtags.primary|join(', ') if post.hashtags and post.hashtags.primary else '' }}">
+        </div>
+        <div class="form-group">
+            <label for="hashtags_secondary">Hashtags secundarios (separados por coma)</label>
+            <input type="text" id="hashtags_secondary" name="hashtags_secondary" value="{{ post.hashtags.secondary|join(', ') if post.hashtags and post.hashtags.secondary else '' }}">
+        </div>
+        <div class="form-group">
+            <label for="media_asset_id">Imagen</label>
+            <select id="media_asset_id" name="media_asset_id">
+                <option value="">-- Elegir imagen de la media library --</option>
+                {% for asset in media_assets %}
+                <option value="{{ asset.id }}" {% if post.media_urls and post.media_urls|length > 0 and asset.public_url == post.media_urls[0] %}selected{% endif %}>
+                    [{{ asset.category }}] {{ asset.filename }}
+                </option>
+                {% endfor %}
+            </select>
+            <div style="margin-top: 0.5rem;">
+                <label for="media_url" style="font-size: 0.8rem; color: #777;">O pegar URL manualmente:</label>
+                <input type="text" id="media_url" name="media_url" value="{{ post.media_urls[0] if post.media_urls and post.media_urls|length > 0 else '' }}" placeholder="https://..." style="margin-top: 0.25rem;">
+            </div>
+        </div>
+        <div class="form-group">
+            <label for="post_type">Tipo de post</label>
+            <select id="post_type" name="post_type">
+                <option value="feed" {% if post.post_type.value == 'feed' %}selected{% endif %}>Feed</option>
+                <option value="reel" {% if post.post_type.value == 'reel' %}selected{% endif %}>Reel</option>
+                <option value="story" {% if post.post_type.value == 'story' %}selected{% endif %}>Story</option>
+                <option value="carousel" {% if post.post_type.value == 'carousel' %}selected{% endif %}>Carousel</option>
+            </select>
+        </div>
+        <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+            <button type="submit" class="btn btn-primary">Guardar cambios</button>
+            <button type="submit" formaction="/review/{{ post.id }}/edit?regenerate=1" class="btn btn-success">Guardar y regenerar diseno</button>
+        </div>
+    </form>
+</div>
+
+<a href="/queue" class="btn btn-secondary" style="margin-top: 1rem;">Volver a la cola</a>
+{% endblock %}

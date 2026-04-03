@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% block title %}Campanas - Rusvel Marketing{% endblock %}
+{% block content %}
+<h1>Campanas</h1>
+
+{% if campaigns %}
+<h2>Campanas activas</h2>
+{% for campaign in campaigns %}
+<div class="card">
+    <div class="meta-row">
+        <span class="badge badge-approved">{{ campaign.status }}</span>
+        <span style="color: #555; font-size: 0.8rem;">{{ campaign.objective }}</span>
+    </div>
+    <p style="color: #ccc; font-size: 0.9rem;">Post #{{ campaign.post_id }} | Budget: ${{ campaign.daily_budget }}/dia | {{ campaign.duration_days }} dias</p>
+</div>
+{% endfor %}
+{% else %}
+<div class="empty-state" style="margin-bottom: 2rem;">
+    <p>No hay campanas activas.</p>
+</div>
+{% endif %}
+
+<div class="card">
+    <h2>Crear nueva campana</h2>
+    <form method="post" action="/campaigns/create">
+        <div class="form-group">
+            <label for="post_id">Post a promocionar</label>
+            <select id="post_id" name="post_id" required>
+                <option value="">Seleccionar un post...</option>
+                {% if published_posts %}
+                {% for post in published_posts %}
+                <option value="{{ post.id }}">Post #{{ post.id }} - {{ post.caption[:80] }}{% if post.caption|length > 80 %}...{% endif %}</option>
+                {% endfor %}
+                {% endif %}
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="objective">Objetivo</label>
+            <select id="objective" name="objective" required>
+                <option value="awareness">Awareness (Reconocimiento)</option>
+                <option value="traffic">Traffic (Trafico)</option>
+                <option value="engagement">Engagement (Interaccion)</option>
+            </select>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label for="daily_budget">Presupuesto diario (USD)</label>
+                <input type="number" id="daily_budget" name="daily_budget" min="1" step="0.01" value="5" required>
+            </div>
+            <div class="form-group">
+                <label for="duration_days">Duracion (dias)</label>
+                <input type="number" id="duration_days" name="duration_days" min="1" max="90" value="7" required>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label>Ubicaciones</label>
+            <div class="checkbox-group">
+                <label>
+                    <input type="checkbox" name="placements" value="feed" checked>
+                    Feed
+                </label>
+                <label>
+                    <input type="checkbox" name="placements" value="stories" checked>
+                    Stories
+                </label>
+                <label>
+                    <input type="checkbox" name="placements" value="reels">
+                    Reels
+                </label>
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label for="age_min">Edad minima</label>
+                <input type="number" id="age_min" name="age_min" min="13" max="65" value="18" required>
+            </div>
+            <div class="form-group">
+                <label for="age_max">Edad maxima</label>
+                <input type="number" id="age_max" name="age_max" min="13" max="65" value="55" required>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="countries">Paises (codigos separados por coma)</label>
+            <input type="text" id="countries" name="countries" value="AR" placeholder="AR, UY, CL">
+        </div>
+
+        <div class="form-group">
+            <label for="cta_type">Call to Action</label>
+            <select id="cta_type" name="cta_type" required>
+                <option value="LEARN_MORE">Mas informacion</option>
+                <option value="SHOP_NOW">Comprar ahora</option>
+                <option value="SIGN_UP">Registrarse</option>
+                <option value="BOOK_NOW">Reservar ahora</option>
+                <option value="SEND_MESSAGE">Enviar mensaje</option>
+            </select>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Crear campana</button>
+    </form>
+</div>
+{% endblock %}

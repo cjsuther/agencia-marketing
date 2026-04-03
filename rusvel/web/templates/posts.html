@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Posts - Rusvel Marketing{% endblock %}
+{% block content %}
+<h1>Todos los Posts</h1>
+
+<div style="margin-bottom: 1.5rem; display: flex; gap: 0.5rem; flex-wrap: wrap;">
+    <a href="/posts?status=all" class="btn btn-sm {% if current_status == 'all' %}btn-primary{% else %}btn-secondary{% endif %}">Todos</a>
+    <a href="/posts?status=draft" class="btn btn-sm {% if current_status == 'draft' %}btn-primary{% else %}btn-secondary{% endif %}">Borradores</a>
+    <a href="/posts?status=pending_approval" class="btn btn-sm {% if current_status == 'pending_approval' %}btn-primary{% else %}btn-secondary{% endif %}">Pendientes</a>
+    <a href="/posts?status=approved" class="btn btn-sm {% if current_status == 'approved' %}btn-primary{% else %}btn-secondary{% endif %}">Aprobados</a>
+    <a href="/posts?status=published" class="btn btn-sm {% if current_status == 'published' %}btn-primary{% else %}btn-secondary{% endif %}">Publicados</a>
+    <a href="/posts?status=rejected" class="btn btn-sm {% if current_status == 'rejected' %}btn-primary{% else %}btn-secondary{% endif %}">Rechazados</a>
+</div>
+
+{% if posts %}
+{% for post in posts %}
+<div class="card">
+    <div class="meta-row">
+        <span class="badge badge-{{ post.status.value }}">{{ post.status.value }}</span>
+        <span class="badge badge-{{ post.platform.value }}">{{ post.platform.value }}</span>
+        <span class="badge badge-{{ post.post_type.value }}">{{ post.post_type.value }}</span>
+        <span style="color: #555; font-size: 0.8rem;">{{ post.created_at.strftime('%d/%m/%Y %H:%M') }}</span>
+    </div>
+    <p style="color: #ccc; font-size: 0.9rem; margin-top: 0.5rem;">{{ post.caption[:150] }}{% if post.caption|length > 150 %}...{% endif %}</p>
+    {% if post.media_urls and post.media_urls|length > 0 %}
+    <img src="{{ post.media_urls[0] }}" alt="Post image" class="post-image">
+    {% endif %}
+    <div class="actions">
+        <a href="/review/{{ post.id }}" class="btn btn-secondary btn-sm">Ver detalle</a>
+    </div>
+</div>
+{% endfor %}
+{% else %}
+<div class="empty-state">
+    <p>No hay posts {% if current_status != 'all' %}con estado "{{ current_status }}"{% endif %}.</p>
+</div>
+{% endif %}
+{% endblock %}

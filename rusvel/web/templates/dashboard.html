@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Dashboard - Rusvel Marketing{% endblock %}
+{% block content %}
+<h1>Dashboard</h1>
+
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="number">{{ stats.total }}</div>
+        <div class="label">Total posts</div>
+    </div>
+    <div class="stat-card">
+        <div class="number">{{ stats.pending }}</div>
+        <div class="label">Pendientes</div>
+    </div>
+    <div class="stat-card">
+        <div class="number">{{ stats.approved }}</div>
+        <div class="label">Aprobados</div>
+    </div>
+    <div class="stat-card">
+        <div class="number">{{ stats.published }}</div>
+        <div class="label">Publicados</div>
+    </div>
+    <div class="stat-card">
+        <div class="number">{{ stats.draft }}</div>
+        <div class="label">Borradores</div>
+    </div>
+    <div class="stat-card">
+        <div class="number">{{ stats.rejected }}</div>
+        <div class="label">Rechazados</div>
+    </div>
+</div>
+
+<h2>Posts recientes</h2>
+{% if recent %}
+    {% for post in recent %}
+    <div class="card">
+        <div class="meta-row">
+            <span class="badge badge-{{ post.status.value }}">{{ post.status.value }}</span>
+            <span class="badge badge-{{ post.platform.value }}">{{ post.platform.value }}</span>
+            <span class="badge badge-{{ post.post_type.value }}">{{ post.post_type.value }}</span>
+        </div>
+        <p style="color: #ccc; font-size: 0.9rem;">{{ post.caption[:120] }}{% if post.caption|length > 120 %}...{% endif %}</p>
+        {% if post.media_urls and post.media_urls|length > 0 %}
+        <img src="{{ post.media_urls[0] }}" alt="Post image" class="post-image">
+        {% endif %}
+        <div class="actions">
+            <a href="/review/{{ post.id }}" class="btn btn-secondary btn-sm">Ver detalle</a>
+        </div>
+    </div>
+    {% endfor %}
+{% else %}
+    <div class="empty-state">
+        <p>No hay posts todavia.</p>
+        <p style="font-size: 0.85rem;">Usa el CLI para generar contenido: <code>rusvel generate "tu prompt"</code></p>
+    </div>
+{% endif %}
+{% endblock %}

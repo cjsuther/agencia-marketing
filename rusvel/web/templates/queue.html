@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block title %}Cola de Aprobacion - Rusvel Marketing{% endblock %}
+{% block content %}
+<h1>Cola de Aprobacion</h1>
+
+{% if pending %}
+<h2>Pendientes de aprobacion ({{ pending|length }})</h2>
+{% for post in pending %}
+<div class="card">
+    <div class="meta-row">
+        <span class="badge badge-pending">pendiente</span>
+        <span class="badge badge-{{ post.platform.value }}">{{ post.platform.value }}</span>
+        <span class="badge badge-{{ post.post_type.value }}">{{ post.post_type.value }}</span>
+    </div>
+    <div class="caption-preview">{{ post.caption }}</div>
+    {% if post.media_urls and post.media_urls|length > 0 %}
+    <img src="{{ post.media_urls[0] }}" alt="Post image" class="post-image">
+    {% endif %}
+    {% if post.hashtags.primary or post.hashtags.secondary %}
+    <div class="hashtags" style="margin-top: 0.5rem;">{{ post.hashtags.to_string() }}</div>
+    {% endif %}
+    {% if post.reel_script %}
+    <div class="reel-script">
+        <div class="step">
+            <div class="step-label">Hook (3s)</div>
+            {{ post.reel_script.hook }}
+        </div>
+        {% for seg in post.reel_script.body %}
+        <div class="step">
+            <div class="step-label">Segmento {{ loop.index }}</div>
+            {{ seg }}
+        </div>
+        {% endfor %}
+        <div class="step">
+            <div class="step-label">CTA</div>
+            {{ post.reel_script.cta }}
+        </div>
+    </div>
+    {% endif %}
+    <div class="actions">
+        <a href="/review/{{ post.id }}" class="btn btn-primary btn-sm">Revisar</a>
+        <form method="post" action="/review/{{ post.id }}/approve" style="display:inline;">
+            <button type="submit" class="btn btn-success btn-sm">Aprobar</button>
+        </form>
+        <form method="post" action="/review/{{ post.id }}/reject" style="display:inline;">
+            <button type="submit" class="btn btn-danger btn-sm">Rechazar</button>
+        </form>
+    </div>
+</div>
+{% endfor %}
+{% else %}
+<div class="empty-state" style="margin-bottom: 2rem;">
+    <p>No hay posts pendientes de aprobacion.</p>
+</div>
+{% endif %}
+
+{% if drafts %}
+<h2>Borradores ({{ drafts|length }})</h2>
+<p style="color: #777; font-size: 0.85rem; margin-bottom: 1rem;">Estos posts aun no fueron enviados a aprobacion.</p>
+{% for post in drafts %}
+<div class="card">
+    <div class="meta-row">
+        <span class="badge badge-draft">borrador</span>
+        <span class="badge badge-{{ post.platform.value }}">{{ post.platform.value }}</span>
+        <span class="badge badge-{{ post.post_type.value }}">{{ post.post_type.value }}</span>
+    </div>
+    <p style="color: #ccc; font-size: 0.9rem;">{{ post.caption[:150] }}{% if post.caption|length > 150 %}...{% endif %}</p>
+    {% if post.media_urls and post.media_urls|length > 0 %}
+    <img src="{{ post.media_urls[0] }}" alt="Post image" class="post-image">
+    {% endif %}
+    <div class="actions">
+        <a href="/review/{{ post.id }}" class="btn btn-secondary btn-sm">Ver detalle</a>
+        <form method="post" action="/review/{{ post.id }}/submit" style="display:inline;">
+            <button type="submit" class="btn btn-primary btn-sm">Enviar a aprobacion</button>
+        </form>
+    </div>
+</div>
+{% endfor %}
+{% endif %}
+
+{% if not pending and not drafts %}
+<div class="empty-state">
+    <p>No hay contenido para revisar.</p>
+    <p style="font-size: 0.85rem;">Genera contenido desde el CLI: <code>rusvel generate "tu prompt"</code></p>
+</div>
+{% endif %}
+{% endblock %}
